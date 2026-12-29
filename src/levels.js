@@ -47,12 +47,12 @@
       name: "Drift Sequence",
       sequence: Object.freeze([3, 1, 5]),
       background: Object.freeze({
-        top: "#d7eaff",
-        middle: "#b7d8ed",
-        lower: "#9bcfe0",
-        horizon: "#79b4c8",
-        cloud: "#fffaf0",
-        platform: "#ebc68e"
+        top: "#bfc5ed",
+        middle: "#efb1c8",
+        lower: "#f6cf9f",
+        horizon: "#df9b91",
+        cloud: "#fff5ea",
+        platform: "#e7b884"
       })
     })
   });

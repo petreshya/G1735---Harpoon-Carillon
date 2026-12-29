@@ -367,6 +367,9 @@
       this.drawSkyWhale(context, 1125, 260, 0.58, 31, 3);
       this.drawAcousticGate(context);
       this.drawDockPlatforms(context);
+      if (this.level?.id === 2) {
+        this.drawLanterns(context);
+      }
       this.drawMusicalBells(context);
 
       const gradient = context.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
@@ -406,6 +409,28 @@
       context.fillStyle = sky;
       context.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
+      if (this.level?.id === 2) {
+        const sunsetGlow = context.createRadialGradient(940, 330, 20, 940, 330, 220);
+        sunsetGlow.addColorStop(0, "rgba(255, 248, 196, 0.96)");
+        sunsetGlow.addColorStop(0.28, "rgba(255, 196, 145, 0.58)");
+        sunsetGlow.addColorStop(1, "rgba(255, 196, 145, 0)");
+        context.fillStyle = sunsetGlow;
+        context.fillRect(720, 110, 440, 440);
+
+        context.fillStyle = "#fff2b4";
+        context.beginPath();
+        context.arc(940, 330, 58, 0, Math.PI * 2);
+        context.fill();
+
+        context.strokeStyle = "rgba(255, 250, 240, 0.42)";
+        context.lineWidth = 4;
+        for (let index = 0; index < 3; index += 1) {
+          context.beginPath();
+          context.arc(940, 330, 82 + index * 28 + Math.sin(this.visualTime) * 3, 0, Math.PI * 2);
+          context.stroke();
+        }
+      }
+
       const sunGlow = context.createRadialGradient(1040, 118, 8, 1040, 118, 150);
       sunGlow.addColorStop(0, "rgba(255, 248, 196, 0.92)");
       sunGlow.addColorStop(0.32, "rgba(255, 244, 193, 0.46)");
@@ -421,8 +446,9 @@
 
     drawCloud(context, baseX, baseY, scale, speed) {
       const driftWidth = VIEW_WIDTH + 220;
-      const x = ((baseX + this.visualTime * speed) % driftWidth) - 110;
-      const bob = Math.sin(this.visualTime * 0.35 + baseY) * 5;
+      const levelSpeed = this.level?.id === 2 ? 1.28 : 1;
+      const x = ((baseX + this.visualTime * speed * levelSpeed) % driftWidth) - 110;
+      const bob = Math.sin(this.visualTime * (this.level?.id === 2 ? 0.48 : 0.35) + baseY) * (this.level?.id === 2 ? 8 : 5);
       const y = baseY + bob;
 
       context.save();
@@ -447,6 +473,63 @@
       context.ellipse(-2, 39, 80, 9, 0, 0, Math.PI * 2);
       context.fill();
       context.restore();
+    }
+
+    drawLanterns(context) {
+      const lanterns = [
+        { x: 170, y: 300, scale: 0.82, phase: 0 },
+        { x: 1050, y: 260, scale: 0.68, phase: 2.1 },
+        { x: 790, y: 470, scale: 0.58, phase: 4.2 }
+      ];
+
+      lanterns.forEach((lantern) => {
+        const bob = Math.sin(this.visualTime * 0.68 + lantern.phase) * 12;
+        const sway = Math.sin(this.visualTime * 0.42 + lantern.phase) * 8;
+        const x = lantern.x + sway;
+        const y = lantern.y + bob;
+
+        context.save();
+        context.translate(x, y);
+        context.scale(lantern.scale, lantern.scale);
+
+        context.save();
+        context.globalAlpha = 0.26;
+        context.fillStyle = "#ffd978";
+        context.beginPath();
+        context.arc(0, 0, 58, 0, Math.PI * 2);
+        context.fill();
+        context.restore();
+
+        context.strokeStyle = "#38586f";
+        context.fillStyle = "#ffb56b";
+        context.lineWidth = 5;
+        context.beginPath();
+        context.moveTo(-28, -38);
+        context.quadraticCurveTo(-38, -18, -28, 28);
+        context.quadraticCurveTo(0, 40, 28, 28);
+        context.quadraticCurveTo(38, -18, 28, -38);
+        context.closePath();
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = "#fff2b4";
+        context.beginPath();
+        context.ellipse(0, 2, 12, 22, 0, 0, Math.PI * 2);
+        context.fill();
+
+        context.strokeStyle = "#38586f";
+        context.lineWidth = 4;
+        context.beginPath();
+        context.moveTo(-28, -38);
+        context.lineTo(28, -38);
+        context.moveTo(-28, 28);
+        context.lineTo(28, 28);
+        context.moveTo(-20, -38);
+        context.quadraticCurveTo(-14, -58, 0, -58);
+        context.quadraticCurveTo(14, -58, 20, -38);
+        context.stroke();
+        context.restore();
+      });
     }
 
     findHoveredBell(pointerX, pointerY) {
@@ -582,8 +665,9 @@
 
     drawSkyWhale(context, baseX, baseY, scale, speed, variant) {
       const routeWidth = VIEW_WIDTH + 420;
-      const x = ((baseX + this.visualTime * speed) % routeWidth) - 210;
-      const y = baseY + Math.sin(this.visualTime * 0.42 + variant * 1.7) * 18;
+      const levelSpeed = this.level?.id === 2 ? 1.34 : 1;
+      const x = ((baseX + this.visualTime * speed * levelSpeed) % routeWidth) - 210;
+      const y = baseY + Math.sin(this.visualTime * (this.level?.id === 2 ? 0.58 : 0.42) + variant * 1.7) * (this.level?.id === 2 ? 24 : 18);
       const bodyColor = variant === 2 ? "#e8d8ff" : variant === 3 ? "#bfe8d7" : "#c9e7f5";
       const finColor = variant === 2 ? "#c9b7e8" : variant === 3 ? "#91ccb9" : "#91bfd2";
       const tailSway = Math.sin(this.visualTime * 1.5 + variant) * 7;
