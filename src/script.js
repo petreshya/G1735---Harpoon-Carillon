@@ -98,7 +98,6 @@
         if (this.states.is("playing")) {
           this.harpoonPulse = 1;
           this.energy = Math.max(0, this.energy - 4);
-          this.advanceSequence();
         }
       });
 
@@ -178,6 +177,29 @@
 
       this.selectedBellId = bellId;
       this.bellPulse = 1;
+      window.HarpoonCarillonAudio?.playBell(bell.frequency);
+
+      const activeBell = this.getActiveBell();
+      if (activeBell?.id === bellId) {
+        const completedIndex = this.sequenceIndex;
+        const sequenceLength = this.level.sequence.length;
+        this.sequenceIndex = (completedIndex + 1) % sequenceLength;
+
+        if (completedIndex === sequenceLength - 1) {
+          window.HarpoonCarillonAudio?.playVictoryChord();
+          this.sequenceIndex = 0;
+        }
+
+        window.dispatchEvent(new CustomEvent("game:bellchange", {
+          detail: {
+            bell: this.getActiveBell(),
+            sequenceIndex: this.sequenceIndex
+          }
+        }));
+      } else {
+        window.HarpoonCarillonAudio?.playWrongNote();
+      }
+
       window.dispatchEvent(new CustomEvent("game:bellselected", {
         detail: { bell }
       }));
