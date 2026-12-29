@@ -235,7 +235,7 @@
       }
       context.restore();
 
-      this.drawCartoonHook(context);
+      this.drawHarpoonLauncher(context);
 
       if (this.states.is("paused")) {
         context.fillStyle = "rgba(223, 243, 255, 0.18)";
@@ -532,30 +532,108 @@
       });
     }
 
-    drawCartoonHook(context) {
-      const originX = VIEW_WIDTH * 0.5;
-      const originY = 0;
-      const sway = Math.sin(this.elapsed * 2.2) * 18;
-      const harpoonLength = 150 + this.harpoonPulse * 180;
-      const endX = originX + sway;
-      const endY = 145 + harpoonLength;
+    drawHarpoonLauncher(context) {
+      const dockBob = Math.sin(this.visualTime * 0.72 + 3.6) * 6;
+      const originX = 645;
+      const originY = 514 + dockBob;
+      const barrelAngle = -0.12 + Math.sin(this.elapsed * 1.2) * 0.035;
+      const tetherLength = 210 + this.harpoonPulse * 170;
+      const endX = originX + Math.cos(barrelAngle) * tetherLength;
+      const endY = originY + Math.sin(barrelAngle) * tetherLength + 52;
 
       context.save();
-      context.lineCap = "round";
-      context.strokeStyle = "#38586f";
-      context.lineWidth = 7;
+      context.translate(originX, originY);
+
+      context.fillStyle = "rgba(56, 88, 111, 0.16)";
       context.beginPath();
-      context.moveTo(originX, originY);
-      context.quadraticCurveTo(originX + sway, 75, endX, endY);
+      context.ellipse(0, 86, 74, 14, 0, 0, Math.PI * 2);
+      context.fill();
+
+      context.strokeStyle = "#38586f";
+      context.fillStyle = "#b7865a";
+      context.lineWidth = 6;
+      context.beginPath();
+      context.moveTo(-42, 70);
+      context.lineTo(-28, 18);
+      context.lineTo(28, 18);
+      context.lineTo(42, 70);
+      context.closePath();
+      context.fill();
       context.stroke();
 
+      context.fillStyle = "#f4cf96";
+      context.beginPath();
+      context.roundRect(-52, 56, 104, 24, 10);
+      context.fill();
+      context.stroke();
+
+      context.save();
+      context.translate(0, 24);
+      context.rotate(this.reelPulse > 0 ? this.visualTime * 5 : this.visualTime * 0.7);
+      context.strokeStyle = "#38586f";
+      context.fillStyle = "#ffd978";
+      context.lineWidth = 5;
+      context.beginPath();
+      context.arc(0, 0, 24, 0, Math.PI * 2);
+      context.fill();
+      context.stroke();
+      context.beginPath();
+      context.moveTo(-19, 0);
+      context.lineTo(19, 0);
+      context.moveTo(0, -19);
+      context.lineTo(0, 19);
+      context.stroke();
+      context.restore();
+
+      context.save();
+      context.rotate(barrelAngle);
+      context.fillStyle = "#ff9e91";
+      context.strokeStyle = "#38586f";
+      context.lineWidth = 6;
+      context.beginPath();
+      context.roundRect(-8, -68, 76, 24, 10);
+      context.fill();
+      context.stroke();
+
+      context.fillStyle = "#fffaf0";
+      context.beginPath();
+      context.moveTo(68, -62);
+      context.lineTo(96, -44);
+      context.lineTo(68, -50);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.fillStyle = "#38586f";
+      context.beginPath();
+      context.arc(-24, -56, 8, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+      context.restore();
+
+      context.save();
+      context.strokeStyle = "#38586f";
+      context.lineWidth = 7;
+      context.lineCap = "round";
+      context.beginPath();
+      context.moveTo(originX + 55 * Math.cos(barrelAngle), originY - 55 * Math.sin(barrelAngle) - 56);
+      context.quadraticCurveTo(
+        originX + (endX - originX) * 0.35,
+        originY + 90,
+        endX,
+        endY
+      );
+      context.stroke();
+
+      context.translate(endX, endY);
+      context.rotate(Math.atan2(endY - originY, endX - originX) + Math.PI);
       context.fillStyle = this.reelPulse > 0 ? "#ffd978" : "#ff9e91";
       context.strokeStyle = "#38586f";
       context.lineWidth = 6;
       context.beginPath();
-      context.moveTo(endX - 18, endY - 10);
-      context.lineTo(endX + 26, endY);
-      context.lineTo(endX - 10, endY + 22);
+      context.moveTo(-22, -12);
+      context.lineTo(24, 0);
+      context.lineTo(-22, 12);
       context.closePath();
       context.fill();
       context.stroke();
