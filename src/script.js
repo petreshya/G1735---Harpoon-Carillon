@@ -50,6 +50,8 @@
       this.harpoonPulse = 0;
       this.reelPulse = 0;
       this.hoveredBellId = null;
+      this.selectedBellId = null;
+      this.bellPulse = 0;
       this.bellPositions = [
         { id: 1, x: 340, y: 430 },
         { id: 3, x: 640, y: 390 },
@@ -70,6 +72,26 @@
       canvas.addEventListener("pointerleave", () => {
         this.hoveredBellId = null;
         canvas.style.cursor = "default";
+      });
+
+      canvas.addEventListener("pointerdown", (event) => {
+        if (!this.states.is("playing")) {
+          return;
+        }
+
+        const bounds = canvas.getBoundingClientRect();
+        const pointerX = ((event.clientX - bounds.left) / bounds.width) * VIEW_WIDTH;
+        const pointerY = ((event.clientY - bounds.top) / bounds.height) * VIEW_HEIGHT;
+        const bellId = this.findHoveredBell(pointerX, pointerY);
+        if (bellId) {
+          this.selectBell(bellId);
+        }
+      });
+
+      canvas.addEventListener("game:bellselect", (event) => {
+        if (this.states.is("playing") && event.detail?.bellId) {
+          this.selectBell(event.detail.bellId);
+        }
       });
 
       canvas.addEventListener("game:harpoon", () => {
@@ -148,6 +170,20 @@
       return activeBell;
     }
 
+    selectBell(bellId) {
+      const bell = window.HarpoonCarillonLevels?.getBell(bellId);
+      if (!bell) {
+        return null;
+      }
+
+      this.selectedBellId = bellId;
+      this.bellPulse = 1;
+      window.dispatchEvent(new CustomEvent("game:bellselected", {
+        detail: { bell }
+      }));
+      return bell;
+    }
+
     getState() {
       return this.states.state;
     }
@@ -180,6 +216,7 @@
       this.energy = Math.min(100, this.energy + deltaTime * 1.25);
       this.harpoonPulse = Math.max(0, this.harpoonPulse - deltaTime * 2.4);
       this.reelPulse = Math.max(0, this.reelPulse - deltaTime * 2.4);
+      this.bellPulse = Math.max(0, this.bellPulse - deltaTime * 2.8);
 
       const depthElement = document.querySelector("#depth-value");
       const scoreElement = document.querySelector("#score-value");
@@ -321,11 +358,14 @@
         }
 
         const hovered = this.hoveredBellId === bell.id;
+        const selected = this.selectedBellId === bell.id;
+        const ringScale = selected ? 1 + this.bellPulse * 0.08 : 1;
         const sway = Math.sin(this.visualTime * 0.9 + index * 1.25) * (hovered ? 8 : 4);
         const y = position.y + Math.sin(this.visualTime * 0.55 + index) * 3;
 
         context.save();
         context.translate(position.x + sway, y);
+        context.scale(ringScale, ringScale);
 
         if (hovered) {
           context.save();

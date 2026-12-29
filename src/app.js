@@ -94,6 +94,18 @@ window.addEventListener("keydown", (event) => {
     closeHowToPlay();
   }
 
+  if (["1", "3", "5"].includes(event.key) && started && !paused) {
+    event.preventDefault();
+    canvas.dispatchEvent(new CustomEvent("game:bellselect", {
+      detail: { bellId: Number(event.key) }
+    }));
+  }
+
+  if (event.key.toLowerCase() === "r" && started && !paused) {
+    event.preventDefault();
+    reelButton.click();
+  }
+
   if (event.code === "Space" && started && !paused) {
     event.preventDefault();
     fireButton.click();
