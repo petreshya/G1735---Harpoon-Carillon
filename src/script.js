@@ -226,7 +226,11 @@
       }
 
       window.dispatchEvent(new CustomEvent("game:bellselected", {
-        detail: { bell }
+        detail: {
+          bell,
+          wrong: !activeBell || activeBell.id !== bellId,
+          activeBell: this.getActiveBell()
+        }
       }));
       return bell;
     }

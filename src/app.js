@@ -12,6 +12,9 @@ const reelButton = document.querySelector("#reel-button");
 const soundButton = document.querySelector("#sound-button");
 const soundLabel = document.querySelector("#sound-label");
 const soundIcon = document.querySelector("#sound-icon");
+const retryMessage = document.querySelector("#retry-message");
+const retryText = document.querySelector("#retry-text");
+let retryTimer = null;
 
 let started = false;
 let paused = false;
@@ -100,6 +103,23 @@ reelButton.addEventListener("click", () => {
 soundButton?.addEventListener("click", () => {
   window.HarpoonCarillonAudio?.toggleMuted();
   syncSoundButton();
+
+  window.addEventListener("game:bellselected", (event) => {
+    if (!retryMessage || !retryText || !event.detail?.wrong) {
+      return;
+    }
+
+    const targetBell = event.detail.activeBell;
+    retryText.textContent = targetBell
+      ? `Almost! Try bell ${targetBell.id}.`
+      : "Almost! Try again.";
+    retryMessage.hidden = false;
+
+    window.clearTimeout(retryTimer);
+    retryTimer = window.setTimeout(() => {
+      retryMessage.hidden = true;
+    }, 2200);
+  });
 });
 
 modal.addEventListener("click", (event) => {

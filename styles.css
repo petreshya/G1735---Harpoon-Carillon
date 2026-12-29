@@ -305,6 +305,48 @@ dialog {
   display: grid;
 }
 
+.retry-message {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translate(-50%, 12px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  max-width: calc(100% - 32px);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  padding: 8px 18px 8px 10px;
+  box-shadow: 0 7px 0 rgba(56, 88, 111, 0.16);
+  font-size: clamp(0.78rem, 2vw, 0.95rem);
+  font-weight: 900;
+  text-align: center;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.retry-message:not([hidden]) {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.retry-message > span:first-child {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--sunny);
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
 .action-bar {
   min-height: 104px;
   display: grid;
