@@ -49,9 +49,28 @@
       this.sequenceIndex = 0;
       this.harpoonPulse = 0;
       this.reelPulse = 0;
+      this.hoveredBellId = null;
+      this.bellPositions = [
+        { id: 1, x: 340, y: 430 },
+        { id: 3, x: 640, y: 390 },
+        { id: 5, x: 940, y: 430 }
+      ];
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(canvas);
+
+      canvas.addEventListener("pointermove", (event) => {
+        const bounds = canvas.getBoundingClientRect();
+        const pointerX = ((event.clientX - bounds.left) / bounds.width) * VIEW_WIDTH;
+        const pointerY = ((event.clientY - bounds.top) / bounds.height) * VIEW_HEIGHT;
+        this.hoveredBellId = this.findHoveredBell(pointerX, pointerY);
+        canvas.style.cursor = this.hoveredBellId ? "pointer" : "default";
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        this.hoveredBellId = null;
+        canvas.style.cursor = "default";
+      });
 
       canvas.addEventListener("game:harpoon", () => {
         if (this.states.is("playing")) {
@@ -195,6 +214,7 @@
       this.drawSkyWhale(context, 760, 390, 1.05, 14, 2);
       this.drawSkyWhale(context, 1125, 260, 0.58, 31, 3);
       this.drawDockPlatforms(context);
+      this.drawMusicalBells(context);
 
       const gradient = context.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
       gradient.addColorStop(0, "rgba(169, 216, 239, 0)");
@@ -274,6 +294,117 @@
       context.ellipse(-2, 39, 80, 9, 0, 0, Math.PI * 2);
       context.fill();
       context.restore();
+    }
+
+    findHoveredBell(pointerX, pointerY) {
+      for (const position of this.bellPositions) {
+        const dx = pointerX - position.x;
+        const dy = pointerY - position.y;
+        if (dx * dx + dy * dy <= 78 * 78) {
+          return position.id;
+        }
+      }
+      return null;
+    }
+
+    drawMusicalBells(context) {
+      const bells = window.HarpoonCarillonLevels?.bells;
+      if (!bells) {
+        return;
+      }
+
+      this.bellPositions.forEach((position, index) => {
+        const bell = bells[position.id];
+        if (!bell) {
+          return;
+        }
+
+        const hovered = this.hoveredBellId === bell.id;
+        const sway = Math.sin(this.visualTime * 0.9 + index * 1.25) * (hovered ? 8 : 4);
+        const y = position.y + Math.sin(this.visualTime * 0.55 + index) * 3;
+
+        context.save();
+        context.translate(position.x + sway, y);
+
+        if (hovered) {
+          context.save();
+          context.globalAlpha = 0.38;
+          context.fillStyle = bell.color;
+          context.beginPath();
+          context.arc(0, -5, 92, 0, Math.PI * 2);
+          context.fill();
+          context.restore();
+        }
+
+        context.strokeStyle = "#38586f";
+        context.fillStyle = "#38586f";
+        context.lineWidth = 6;
+        context.beginPath();
+        context.moveTo(0, -150);
+        context.quadraticCurveTo(-sway * 0.25, -105, 0, -72);
+        context.stroke();
+
+        context.fillStyle = "#fffaf0";
+        context.beginPath();
+        context.arc(0, -69, 12, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = bell.color;
+        context.lineJoin = "round";
+        context.beginPath();
+        context.moveTo(-48, -30);
+        context.bezierCurveTo(-43, -58, -28, -68, 0, -68);
+        context.bezierCurveTo(28, -68, 43, -58, 48, -30);
+        context.quadraticCurveTo(58, 8, 68, 18);
+        context.bezierCurveTo(42, 34, -42, 34, -68, 18);
+        context.quadraticCurveTo(-58, 8, -48, -30);
+        context.closePath();
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = bell.accent;
+        context.beginPath();
+        context.ellipse(0, 20, 68, 14, 0, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = "rgba(255, 255, 255, 0.7)";
+        context.beginPath();
+        context.ellipse(-20, -28, 13, 24, -0.5, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = "#38586f";
+        context.beginPath();
+        context.arc(0, 38, 12, 0, Math.PI * 2);
+        context.fill();
+
+        context.fillStyle = hovered ? "#fff8d8" : "#38586f";
+        context.strokeStyle = "#38586f";
+        context.lineWidth = hovered ? 6 : 4;
+        context.beginPath();
+        context.arc(0, -16, hovered ? 27 : 24, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = "#ffffff";
+        context.font = "900 28px 'Trebuchet MS', sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(String(bell.id), 0, -16);
+
+        context.fillStyle = "#38586f";
+        context.beginPath();
+        context.roundRect(-54, 55, 108, 34, 17);
+        context.fill();
+
+        context.fillStyle = "#fffaf0";
+        context.font = "900 14px 'Trebuchet MS', sans-serif";
+        context.letterSpacing = "1px";
+        context.fillText(`${bell.name} / ${bell.note}`, 0, 72);
+
+        context.restore();
+      });
     }
 
     drawSkyWhale(context, baseX, baseY, scale, speed, variant) {
