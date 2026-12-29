@@ -17,6 +17,12 @@ const retryText = document.querySelector("#retry-text");
 const levelValue = document.querySelector("#level-value");
 const targetChordValue = document.querySelector("#target-chord-value");
 const bellProgressValue = document.querySelector("#bell-progress-value");
+const tutorialCard = document.querySelector("#level-1-tutorial");
+const tutorialStep = document.querySelector("#tutorial-step");
+const tutorialPrompt = document.querySelector("#tutorial-prompt");
+const tutorialBellElements = [1, 3, 5].map((bellId) =>
+  document.querySelector(`#tutorial-bell-${bellId}`)
+);
 let retryTimer = null;
 
 let started = false;
@@ -27,28 +33,70 @@ function syncSoundButton() {
     return;
   }
 
-  function syncProgressHud(progress) {
-    const game = window.HarpoonCarillon;
-    const level = game?.level ?? window.HarpoonCarillonLevels?.getLevel(1);
-    if (!level || !levelValue || !targetChordValue || !bellProgressValue) {
-      return;
-    }
-
-    levelValue.textContent = String(level.id);
-    targetChordValue.textContent = level.sequence.join(" \u2192 ");
-    targetChordValue.setAttribute("aria-label", `Target chord ${level.sequence.join(", ")}`);
-
-    const currentProgress = Number.isInteger(progress)
-      ? progress
-      : game?.sequenceIndex ?? 0;
-    bellProgressValue.textContent = `${Math.min(currentProgress, level.sequence.length)}/${level.sequence.length}`;
-  }
-
   const muted = window.HarpoonCarillonAudio?.isMuted() ?? false;
   soundButton.setAttribute("aria-pressed", String(muted));
   soundButton.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
   soundLabel.textContent = muted ? "Sound off" : "Sound on";
   soundIcon.textContent = muted ? "\u00D7" : "\u266A";
+}
+
+function syncProgressHud(progress) {
+  const game = window.HarpoonCarillon;
+  const level = game?.level ?? window.HarpoonCarillonLevels?.getLevel(1);
+  if (!level || !levelValue || !targetChordValue || !bellProgressValue) {
+    return;
+  }
+
+  levelValue.textContent = String(level.id);
+  targetChordValue.textContent = level.sequence.join(" \u2192 ");
+  targetChordValue.setAttribute("aria-label", `Target chord ${level.sequence.join(", ")}`);
+
+  const currentProgress = Number.isInteger(progress)
+    ? progress
+    : game?.sequenceIndex ?? 0;
+  bellProgressValue.textContent = `${Math.min(currentProgress, level.sequence.length)}/${level.sequence.length}`;
+}
+
+function syncTutorial(progress) {
+  if (!tutorialCard || !tutorialStep || !tutorialPrompt) {
+    return;
+  }
+
+  const game = window.HarpoonCarillon;
+  const level = game?.level ?? window.HarpoonCarillonLevels?.getLevel(1);
+  if (!level || level.id !== 1) {
+    tutorialCard.hidden = true;
+    return;
+  }
+
+  tutorialCard.hidden = false;
+  const currentProgress = Number.isInteger(progress)
+    ? progress
+    : game?.sequenceIndex ?? 0;
+
+  tutorialBellElements.forEach((element, index) => {
+    if (!element) {
+      return;
+    }
+    element.classList.remove("is-active", "is-complete");
+    if (index < currentProgress) {
+      element.classList.add("is-complete");
+    }
+  });
+
+  if (currentProgress >= level.sequence.length) {
+    tutorialCard.classList.add("is-complete");
+    tutorialStep.textContent = "Sequence complete";
+    tutorialPrompt.textContent = "Beautiful! The gate is opening";
+    return;
+  }
+
+  tutorialCard.classList.remove("is-complete");
+  const bellId = level.sequence[currentProgress];
+  const bellElement = document.querySelector(`#tutorial-bell-${bellId}`);
+  bellElement?.classList.add("is-active");
+  tutorialStep.textContent = `Step ${currentProgress + 1} of ${level.sequence.length}`;
+  tutorialPrompt.textContent = `Ring bell ${bellId}`;
 }
 
 const requestedLevel = Number(new URLSearchParams(window.location.search).get("level"));
@@ -124,14 +172,18 @@ soundButton?.addEventListener("click", () => {
   window.HarpoonCarillonAudio?.toggleMuted();
   syncSoundButton();
   syncProgressHud();
+  syncTutorial();
 
   window.addEventListener("game:bellchange", (event) => {
     syncProgressHud(event.detail?.sequenceIndex);
+    syncTutorial(event.detail?.sequenceIndex);
   });
 
   window.addEventListener("game:levelchange", () => {
     syncProgressHud(0);
+    syncTutorial(0);
   });
+  syncProgressHud();
 });
 
 window.addEventListener("game:bellselected", (event) => {

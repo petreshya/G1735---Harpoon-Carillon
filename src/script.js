@@ -64,6 +64,7 @@
       this.gateOpening = false;
       this.gateOpenAmount = 0;
       this.gateParticles = [];
+      this.tutorialActive = this.level?.id === 1;
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(canvas);
@@ -152,6 +153,7 @@
       this.gateParticles = [];
       this.wrongBellId = null;
       this.wrongBellPulse = 0;
+      this.tutorialActive = nextLevel.id === 1;
       window.dispatchEvent(new CustomEvent("game:levelchange", {
         detail: {
           level: nextLevel,
@@ -474,6 +476,9 @@
         const selected = this.selectedBellId === bell.id;
         const correctlyStruck = this.correctBellIds.includes(bell.id);
         const wrong = this.wrongBellId === bell.id;
+        const activeTarget = this.tutorialActive
+          && this.sequenceIndex < this.level.sequence.length
+          && this.level.sequence[this.sequenceIndex] === bell.id;
         const ringScale = selected ? 1 + this.bellPulse * 0.08 : wrong ? 1 - this.wrongBellPulse * 0.04 : 1;
         const sway = Math.sin(this.visualTime * 0.9 + index * 1.25) * (hovered ? 8 : 4);
         const y = position.y + Math.sin(this.visualTime * 0.55 + index) * 3;
@@ -481,6 +486,18 @@
         context.save();
         context.translate(position.x + sway, y);
         context.scale(ringScale, ringScale);
+
+        if (activeTarget) {
+          context.save();
+          context.globalAlpha = 0.48 + Math.sin(this.visualTime * 3.2) * 0.12;
+          context.strokeStyle = "#fff8d8";
+          context.fillStyle = "#fff8d8";
+          context.lineWidth = 7;
+          context.beginPath();
+          context.arc(0, -5, 112 + Math.sin(this.visualTime * 3) * 5, 0, Math.PI * 2);
+          context.stroke();
+          context.restore();
+        }
 
         if (hovered || correctlyStruck || wrong) {
           context.save();

@@ -360,6 +360,76 @@ dialog {
   line-height: 1;
 }
 
+.tutorial-card {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 5;
+  min-width: 240px;
+  transform: translateX(-50%);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  background: rgba(255, 250, 240, 0.94);
+  color: var(--ink);
+  padding: 10px 16px;
+  box-shadow: 0 7px 0 rgba(56, 88, 111, 0.14);
+  text-align: center;
+  backdrop-filter: blur(5px);
+}
+
+.tutorial-card.is-complete {
+  background: #dff5e8;
+}
+
+.tutorial-card[hidden] {
+  display: none;
+}
+
+.tutorial-step {
+  display: block;
+  margin-bottom: 2px;
+  color: #7391a2;
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tutorial-card strong {
+  display: block;
+  font-size: clamp(0.92rem, 2.5vw, 1.08rem);
+}
+
+.tutorial-sequence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 7px;
+  font-weight: 900;
+}
+
+.tutorial-sequence span:not([aria-hidden="true"]) {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.tutorial-sequence span.is-active {
+  background: var(--sunny);
+  box-shadow: 0 0 0 6px rgba(255, 217, 120, 0.28);
+  transform: scale(1.08);
+}
+
+.tutorial-sequence span.is-complete {
+  background: var(--mint);
+  color: var(--ink);
+}
+
 .action-bar {
   min-height: 104px;
   display: grid;
