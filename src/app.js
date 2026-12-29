@@ -20,6 +20,10 @@ const bellProgressValue = document.querySelector("#bell-progress-value");
 const tutorialCard = document.querySelector("#level-1-tutorial");
 const tutorialStep = document.querySelector("#tutorial-step");
 const tutorialPrompt = document.querySelector("#tutorial-prompt");
+const levelCompleteOverlay = document.querySelector("#level-complete-overlay");
+const levelCompleteTitle = document.querySelector("#level-complete-title");
+const levelCompleteCopy = document.querySelector("#level-complete-copy");
+const nextLevelButton = document.querySelector("#next-level-button");
 const tutorialBellElements = [1, 3, 5].map((bellId) =>
   document.querySelector(`#tutorial-bell-${bellId}`)
 );
@@ -28,6 +32,7 @@ let retryTimer = null;
 let started = false;
 let paused = false;
 let modalWasPlaying = false;
+let levelCompleteVisible = false;
 
 function syncSoundButton() {
   if (!soundButton || !soundLabel || !soundIcon) {
@@ -147,6 +152,26 @@ function startGame() {
   canvas.focus();
 }
 
+function advanceToNextLevel() {
+  if (!levelCompleteVisible) {
+    return;
+  }
+
+  const game = window.HarpoonCarillon;
+  const currentLevel = game?.level?.id ?? 1;
+  const nextLevel = currentLevel === 1 ? 2 : 1;
+
+  levelCompleteVisible = false;
+  levelCompleteOverlay.hidden = true;
+  game?.setLevel(nextLevel);
+  window.history.replaceState({}, "", nextLevel === 2 ? "?level=2" : window.location.pathname);
+  paused = false;
+  game?.setState("playing");
+  syncProgressHud(0);
+  syncTutorial(0);
+  canvas.focus();
+}
+
 function togglePause() {
   if (!started) {
     return;
@@ -175,6 +200,7 @@ modalPlayButton.addEventListener("click", () => {
   closeHowToPlay();
   startGame();
 });
+nextLevelButton?.addEventListener("click", advanceToNextLevel);
 pauseButton.addEventListener("click", togglePause);
 fireButton.addEventListener("click", () => {
   if (started && !paused) {
@@ -193,11 +219,27 @@ soundButton?.addEventListener("click", () => {
   syncTutorial();
 
   window.addEventListener("game:bellchange", (event) => {
-    syncProgressHud(event.detail?.sequenceIndex);
-    syncTutorial(event.detail?.sequenceIndex);
+    const progress = event.detail?.sequenceIndex;
+    syncProgressHud(progress);
+    syncTutorial(progress);
+
+    if (progress === window.HarpoonCarillon?.level?.sequence?.length) {
+      levelCompleteVisible = true;
+      if (levelCompleteOverlay && levelCompleteTitle && levelCompleteCopy) {
+        const level = window.HarpoonCarillon.level;
+        levelCompleteTitle.textContent = "Congratulations!";
+        levelCompleteCopy.textContent = `Level ${level.id} complete.`;
+        nextLevelButton.textContent = level.id === 1 ? "Next level" : "Play Level 1";
+        levelCompleteOverlay.hidden = false;
+      }
+    }
   });
 
   window.addEventListener("game:levelchange", () => {
+    levelCompleteVisible = false;
+    if (levelCompleteOverlay) {
+      levelCompleteOverlay.hidden = true;
+    }
     syncProgressHud(0);
     syncTutorial(0);
   });
@@ -231,6 +273,12 @@ modal.addEventListener("click", (event) => {
 window.addEventListener("keydown", (event) => {
   if (event.code === "Escape" && modal.open) {
     closeHowToPlay();
+  }
+
+  if (event.code === "Space" && levelCompleteVisible) {
+    event.preventDefault();
+    advanceToNextLevel();
+    return;
   }
 
   if (["1", "3", "5"].includes(event.key) && started && !paused) {
