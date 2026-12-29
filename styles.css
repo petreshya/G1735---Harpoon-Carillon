@@ -59,7 +59,7 @@ dialog {
 .hud-bar {
   min-height: 84px;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: center;
   border-bottom: 4px solid rgba(56, 88, 111, 0.10);
   background: rgba(255, 255, 255, 0.88);
@@ -80,6 +80,19 @@ dialog {
 
 .hud-item--right {
   align-items: flex-end;
+}
+
+.hud-item--level,
+.hud-item--target,
+.hud-item--progress {
+  align-items: center;
+  text-align: center;
+}
+
+.target-chord {
+  color: var(--coral-dark);
+  white-space: nowrap;
+  letter-spacing: 0.02em;
 }
 
 .hud-label {
@@ -535,12 +548,22 @@ button:focus-visible {
 
   .game-shell {
     min-height: 100svh;
-    grid-template-rows: 68px minmax(280px, 1fr) 86px;
+    grid-template-rows: 92px minmax(280px, 1fr) 86px;
   }
 
   .hud-bar {
-    min-height: 68px;
+    min-height: 92px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 6px;
     padding: 8px 12px;
+  }
+
+  .hud-item--right {
+    align-items: center;
+  }
+
+  .hud-item--energy {
+    align-items: flex-end;
   }
 
   .hud-label {

@@ -14,6 +14,9 @@ const soundLabel = document.querySelector("#sound-label");
 const soundIcon = document.querySelector("#sound-icon");
 const retryMessage = document.querySelector("#retry-message");
 const retryText = document.querySelector("#retry-text");
+const levelValue = document.querySelector("#level-value");
+const targetChordValue = document.querySelector("#target-chord-value");
+const bellProgressValue = document.querySelector("#bell-progress-value");
 let retryTimer = null;
 
 let started = false;
@@ -22,6 +25,23 @@ let paused = false;
 function syncSoundButton() {
   if (!soundButton || !soundLabel || !soundIcon) {
     return;
+  }
+
+  function syncProgressHud(progress) {
+    const game = window.HarpoonCarillon;
+    const level = game?.level ?? window.HarpoonCarillonLevels?.getLevel(1);
+    if (!level || !levelValue || !targetChordValue || !bellProgressValue) {
+      return;
+    }
+
+    levelValue.textContent = String(level.id);
+    targetChordValue.textContent = level.sequence.join(" \u2192 ");
+    targetChordValue.setAttribute("aria-label", `Target chord ${level.sequence.join(", ")}`);
+
+    const currentProgress = Number.isInteger(progress)
+      ? progress
+      : game?.sequenceIndex ?? 0;
+    bellProgressValue.textContent = `${Math.min(currentProgress, level.sequence.length)}/${level.sequence.length}`;
   }
 
   const muted = window.HarpoonCarillonAudio?.isMuted() ?? false;
@@ -103,23 +123,32 @@ reelButton.addEventListener("click", () => {
 soundButton?.addEventListener("click", () => {
   window.HarpoonCarillonAudio?.toggleMuted();
   syncSoundButton();
+  syncProgressHud();
 
-  window.addEventListener("game:bellselected", (event) => {
-    if (!retryMessage || !retryText || !event.detail?.wrong) {
-      return;
-    }
-
-    const targetBell = event.detail.activeBell;
-    retryText.textContent = targetBell
-      ? `Almost! Try bell ${targetBell.id}.`
-      : "Almost! Try again.";
-    retryMessage.hidden = false;
-
-    window.clearTimeout(retryTimer);
-    retryTimer = window.setTimeout(() => {
-      retryMessage.hidden = true;
-    }, 2200);
+  window.addEventListener("game:bellchange", (event) => {
+    syncProgressHud(event.detail?.sequenceIndex);
   });
+
+  window.addEventListener("game:levelchange", () => {
+    syncProgressHud(0);
+  });
+});
+
+window.addEventListener("game:bellselected", (event) => {
+  if (!retryMessage || !retryText || !event.detail?.wrong) {
+    return;
+  }
+
+  const targetBell = event.detail.activeBell;
+  retryText.textContent = targetBell
+    ? `Almost! Try bell ${targetBell.id}.`
+    : "Almost! Try again.";
+  retryMessage.hidden = false;
+
+  window.clearTimeout(retryTimer);
+  retryTimer = window.setTimeout(() => {
+    retryMessage.hidden = true;
+  }, 2200);
 });
 
 modal.addEventListener("click", (event) => {

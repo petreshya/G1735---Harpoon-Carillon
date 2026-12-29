@@ -209,8 +209,29 @@
 
         if (completedIndex === sequenceLength - 1) {
           window.HarpoonCarillonAudio?.playVictoryChord();
-          this.sequenceIndex = 0;
+          this.sequenceIndex = sequenceLength;
           this.correctBellIds = [...this.level.sequence];
+
+          window.dispatchEvent(new CustomEvent("game:bellchange", {
+            detail: {
+              bell: null,
+              sequenceIndex: this.sequenceIndex
+            }
+          }));
+
+          window.setTimeout(() => {
+            if (!this.level || this.sequenceIndex !== sequenceLength) {
+              return;
+            }
+            this.sequenceIndex = 0;
+            this.correctBellIds = [];
+            window.dispatchEvent(new CustomEvent("game:bellchange", {
+              detail: {
+                bell: this.getActiveBell(),
+                sequenceIndex: this.sequenceIndex
+              }
+            }));
+          }, 1400);
         }
 
         window.dispatchEvent(new CustomEvent("game:bellchange", {

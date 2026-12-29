@@ -18,8 +18,19 @@
           <span class="hud-label">Score</span>
           <span class="hud-value" id="score-value">000000</span>
         </div>
-
-        <div class="hud-item hud-item--right">
+        <div class="hud-item hud-item--level">
+          <span class="hud-label">Level</span>
+          <span class="hud-value" id="level-value">1</span>
+        </div>
+        <div class="hud-item hud-item--target">
+          <span class="hud-label">Target chord</span>
+          <span class="hud-value target-chord" id="target-chord-value" aria-label="Target chord">1 &rarr; 3 &rarr; 5</span>
+        </div>
+        <div class="hud-item hud-item--progress">
+          <span class="hud-label">Bell progress</span>
+          <span class="hud-value" id="bell-progress-value">0/3</span>
+        </div>
+        <div class="hud-item hud-item--right hud-item--energy">
           <span class="hud-label">Energy</span>
           <div class="energy-meter" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
             <span class="energy-fill" id="energy-fill"></span>
