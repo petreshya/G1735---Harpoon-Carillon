@@ -160,12 +160,34 @@ function advanceToNextLevel() {
 
   const game = window.HarpoonCarillon;
   const currentLevel = game?.level?.id ?? 1;
-  const nextLevel = currentLevel === 1 ? 2 : 1;
+  if (currentLevel === 2) {
+    playAgain();
+    return;
+  }
+
+  const nextLevel = 2;
 
   levelCompleteVisible = false;
   levelCompleteOverlay.hidden = true;
   game?.setLevel(nextLevel);
   window.history.replaceState({}, "", nextLevel === 2 ? "?level=2" : window.location.pathname);
+  paused = false;
+  game?.setState("playing");
+  syncProgressHud(0);
+  syncTutorial(0);
+  canvas.focus();
+}
+
+function playAgain() {
+  levelCompleteVisible = false;
+  if (levelCompleteOverlay) {
+    levelCompleteOverlay.hidden = true;
+  }
+
+  const game = window.HarpoonCarillon;
+  window.history.replaceState({}, "", window.location.pathname);
+  game?.setLevel(1);
+  game?.resetLevel();
   paused = false;
   game?.setState("playing");
   syncProgressHud(0);
@@ -249,13 +271,27 @@ soundButton?.addEventListener("click", () => {
     syncProgressHud(progress);
     syncTutorial(progress);
 
-    if (progress === window.HarpoonCarillon?.level?.sequence?.length) {
+    const level = window.HarpoonCarillon?.level;
+    if (progress === level?.sequence?.length) {
       levelCompleteVisible = true;
       if (levelCompleteOverlay && levelCompleteTitle && levelCompleteCopy) {
-        const level = window.HarpoonCarillon.level;
-        levelCompleteTitle.textContent = "Congratulations!";
-        levelCompleteCopy.textContent = `Level ${level.id} complete.`;
-        nextLevelButton.textContent = level.id === 1 ? "Next level" : "Play Level 1";
+        if (level.id === 2) {
+          levelCompleteTitle.textContent = "Final Victory!";
+          levelCompleteCopy.textContent = "Both acoustic gates are unlocked.";
+          nextLevelButton.textContent = "Play Again";
+          const continueKey = levelCompleteOverlay.querySelector(".continue-key");
+          if (continueKey) {
+            continueKey.textContent = "Press Space to play again";
+          }
+        } else {
+          levelCompleteTitle.textContent = "Congratulations!";
+          levelCompleteCopy.textContent = "Level 1 complete.";
+          nextLevelButton.textContent = "Next Level";
+          const continueKey = levelCompleteOverlay.querySelector(".continue-key");
+          if (continueKey) {
+            continueKey.textContent = "Press Space to continue";
+          }
+        }
         levelCompleteOverlay.hidden = false;
       }
     }
