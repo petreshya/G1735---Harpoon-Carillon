@@ -150,6 +150,9 @@
       this.drawCloud(context, 430, 150, 0.72, 17);
       this.drawCloud(context, 800, 82, 1.12, 25);
       this.drawCloud(context, 1120, 178, 0.82, 12);
+      this.drawSkyWhale(context, 260, 260, 0.78, 22, 1);
+      this.drawSkyWhale(context, 760, 390, 1.05, 14, 2);
+      this.drawSkyWhale(context, 1125, 260, 0.58, 31, 3);
       this.drawDockPlatforms(context);
 
       const gradient = context.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
@@ -227,6 +230,84 @@
       context.fillStyle = "rgba(195, 224, 236, 0.32)";
       context.beginPath();
       context.ellipse(-2, 39, 80, 9, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+
+    drawSkyWhale(context, baseX, baseY, scale, speed, variant) {
+      const routeWidth = VIEW_WIDTH + 420;
+      const x = ((baseX + this.visualTime * speed) % routeWidth) - 210;
+      const y = baseY + Math.sin(this.visualTime * 0.42 + variant * 1.7) * 18;
+      const bodyColor = variant === 2 ? "#e8d8ff" : variant === 3 ? "#bfe8d7" : "#c9e7f5";
+      const finColor = variant === 2 ? "#c9b7e8" : variant === 3 ? "#91ccb9" : "#91bfd2";
+      const tailSway = Math.sin(this.visualTime * 1.5 + variant) * 7;
+
+      context.save();
+      context.translate(x, y);
+      context.scale(scale, scale);
+
+      context.save();
+      context.globalAlpha = 0.16;
+      context.fillStyle = "#38586f";
+      context.beginPath();
+      context.ellipse(-5, 94, 82, 14, -0.05, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      context.strokeStyle = "#38586f";
+      context.lineWidth = 5;
+      context.lineJoin = "round";
+
+      context.fillStyle = bodyColor;
+      context.beginPath();
+      context.moveTo(-106, 18);
+      context.bezierCurveTo(-78, -28, 28, -48, 94, -12);
+      context.bezierCurveTo(122, 2, 116, 46, 82, 58);
+      context.bezierCurveTo(28, 78, -68, 54, -106, 18);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.fillStyle = finColor;
+      context.beginPath();
+      context.moveTo(-18, 52);
+      context.quadraticCurveTo(-10, 88, 26, 92);
+      context.quadraticCurveTo(42, 70, 34, 48);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(82, 43);
+      context.quadraticCurveTo(118, 32, 150, 12 + tailSway);
+      context.quadraticCurveTo(132, 44, 152, 68 - tailSway);
+      context.quadraticCurveTo(116, 66, 88, 54);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.beginPath();
+      context.moveTo(-18, -35);
+      context.quadraticCurveTo(-38, -78, -68, -82);
+      context.quadraticCurveTo(-50, -48, -42, -25);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.fillStyle = "#38586f";
+      context.beginPath();
+      context.arc(-76, 8, 5, 0, Math.PI * 2);
+      context.fill();
+
+      context.strokeStyle = "#38586f";
+      context.lineWidth = 3;
+      context.beginPath();
+      context.arc(-58, 28, 18, 0.15, 1.8);
+      context.stroke();
+
+      context.fillStyle = "rgba(255, 255, 255, 0.75)";
+      context.beginPath();
+      context.ellipse(-22, -20, 42, 10, -0.12, 0, Math.PI * 2);
       context.fill();
       context.restore();
     }
