@@ -1,47 +1,80 @@
 # G1735 - Harpoon Carillon
 
-An easy-play 2D game edition of **Harpoon Carillon**.
+An easy-play 2D browser game with pastel sky artwork, friendly bell sequences, and accessible controls.
 
-## About
+## Play
 
-Harpoon Carillon is a 2D game project focused on approachable, forgiving controls and clear visual feedback. This repository is the starting point for the easy-play edition, with the goal of reducing execution pressure while preserving timing, exploration, and progression.
+Open `index.html` in a modern browser, or serve the project locally:
 
-## Easy-play principles
+```powershell
+python -m http.server 4173
+```
 
-- Generous timing windows and forgiving hit detection
-- Clear, readable telegraphs and visual cues
-- Accessible control schemes with sensible defaults
-- Optional difficulty modifiers rather than hidden penalties
-- Fast recovery after mistakes
-- Short, understandable feedback loops
+Visit `http://localhost:4173`.
 
-## Repository structure
+Use `?level=2` to open Level 2 directly:
+
+```text
+http://localhost:4173/index.html?level=2
+```
+
+## Controls
+
+| Action | Mouse or tap | Keyboard |
+| --- | --- | --- |
+| Select bell | Click or tap bell 1, 3, or 5 | `1`, `3`, `5` |
+| Fire harpoon | Harpoon button | `Space` |
+| Reel tether | Reel button | -- |
+| Pause or resume | Pause button | `P` |
+| Mute or unmute | Sound button | `M` |
+| Restart level | Restart button | `R` |
+| Continue victory | Next button or Play Again | `Space` |
+
+## Levels
+
+- **Level 1:** `1 → 3 → 5`
+- **Level 2:** `3 → 1 → 5`
+
+Both levels include clear target highlights, live progress, retry feedback, procedural bell audio, and animated acoustic gates.
+
+## Features
+
+- Responsive HTML5 canvas and pastel cartoon UI
+- Drifting clouds, flying whales, floating docks, and level-specific lantern scenery
+- Mouse, touch, and keyboard bell selection
+- Winch-tether harpoon launch, strike, and reel animation
+- Procedural Web Audio bell tones, wrong-note feedback, victory chord, and mute control
+- Level tutorial, progress HUD, wrong-bell retry prompts, restart support, and final victory screen
+- Mobile and landscape layouts
+
+## Project structure
 
 ```text
 assets/
-  art/       # Sprites, backgrounds, textures, and source art
-  audio/     # Music, sound effects, and audio source files
-  ui/        # UI artwork and iconography
-src/         # Game source code
-tests/       # Automated tests
-docs/        # Design documents and project notes
-tools/       # Build, export, and maintenance scripts
+  art/
+  audio/
+  ui/
+src/
+  app.js        # UI controls and screen flow
+  audio.js      # Procedural Web Audio
+  levels.js     # Level and bell configuration
+  script.js     # Canvas renderer and game state
+tests/
+docs/
+tools/
+index.html
+styles.css
 ```
 
-## Getting started
+## Verification
 
-No engine or build tool is configured yet. Add the chosen engine and its setup instructions as implementation begins.
+Run the repository smoke test:
 
-Before committing work:
+```powershell
+node tests/smoke-test.js
+```
 
-1. Use descriptive branch and commit names.
-2. Keep source assets separate from generated or build output.
-3. Place documentation in `docs/` and reusable scripts in `tools/`.
-4. Use the existing folder structure instead of adding ad-hoc directories.
-
-## Development status
-
-The project repository and folder structure are initialized. Gameplay implementation has not started yet.
+No build step or package installation is required.
 
 ## License
 

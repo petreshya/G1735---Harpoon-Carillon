@@ -265,48 +265,46 @@ soundButton?.addEventListener("click", () => {
   syncSoundButton();
   syncProgressHud();
   syncTutorial();
+});
 
-  window.addEventListener("game:bellchange", (event) => {
-    const progress = event.detail?.sequenceIndex;
-    syncProgressHud(progress);
-    syncTutorial(progress);
+window.addEventListener("game:bellchange", (event) => {
+  const progress = event.detail?.sequenceIndex;
+  syncProgressHud(progress);
+  syncTutorial(progress);
 
-    const level = window.HarpoonCarillon?.level;
-    if (progress === level?.sequence?.length) {
-      levelCompleteVisible = true;
-      if (levelCompleteOverlay && levelCompleteTitle && levelCompleteCopy) {
-        if (level.id === 2) {
-          levelCompleteTitle.textContent = "Final Victory!";
-          levelCompleteCopy.textContent = "Both acoustic gates are unlocked.";
-          nextLevelButton.textContent = "Play Again";
-          const continueKey = levelCompleteOverlay.querySelector(".continue-key");
-          if (continueKey) {
-            continueKey.textContent = "Press Space to play again";
-          }
-        } else {
-          levelCompleteTitle.textContent = "Congratulations!";
-          levelCompleteCopy.textContent = "Level 1 complete.";
-          nextLevelButton.textContent = "Next Level";
-          const continueKey = levelCompleteOverlay.querySelector(".continue-key");
-          if (continueKey) {
-            continueKey.textContent = "Press Space to continue";
-          }
+  const level = window.HarpoonCarillon?.level;
+  if (progress === level?.sequence?.length) {
+    levelCompleteVisible = true;
+    if (levelCompleteOverlay && levelCompleteTitle && levelCompleteCopy) {
+      if (level.id === 2) {
+        levelCompleteTitle.textContent = "Final Victory!";
+        levelCompleteCopy.textContent = "Both acoustic gates are unlocked.";
+        nextLevelButton.textContent = "Play Again";
+        const continueKey = levelCompleteOverlay.querySelector(".continue-key");
+        if (continueKey) {
+          continueKey.textContent = "Press Space to play again";
         }
-        levelCompleteOverlay.hidden = false;
+      } else {
+        levelCompleteTitle.textContent = "Congratulations!";
+        levelCompleteCopy.textContent = "Level 1 complete.";
+        nextLevelButton.textContent = "Next level";
+        const continueKey = levelCompleteOverlay.querySelector(".continue-key");
+        if (continueKey) {
+          continueKey.textContent = "Press Space to continue";
+        }
       }
+      levelCompleteOverlay.hidden = false;
     }
-  });
+  }
+});
 
-  window.addEventListener("game:levelchange", () => {
-    levelCompleteVisible = false;
-    if (levelCompleteOverlay) {
-      levelCompleteOverlay.hidden = true;
-    }
-    syncProgressHud(0);
-    syncTutorial(0);
-  });
-  syncProgressHud();
-  syncTutorial();
+window.addEventListener("game:levelchange", () => {
+  levelCompleteVisible = false;
+  if (levelCompleteOverlay) {
+    levelCompleteOverlay.hidden = true;
+  }
+  syncProgressHud(0);
+  syncTutorial(0);
 });
 
 window.addEventListener("game:bellselected", (event) => {
