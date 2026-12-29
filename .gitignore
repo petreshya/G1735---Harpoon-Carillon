@@ -1,0 +1,25 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.suo
+*.user
+*.userprefs
+*.swp
+
+# Build output and caches
+bin/
+build/
+dist/
+out/
+obj/
+*.log
+.cache/
+
+# Environment and local configuration
+.env
+.env.*
+*.local

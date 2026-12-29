@@ -1,0 +1,89 @@
+const canvas = document.querySelector("#game-canvas");
+const titleOverlay = document.querySelector("#title-overlay");
+const startButton = document.querySelector("#start-button");
+const howToButton = document.querySelector("#how-to-play-button");
+const modal = document.querySelector("#how-to-modal");
+const closeModalButton = document.querySelector("#close-modal-button");
+const modalPlayButton = document.querySelector("#modal-play-button");
+const pauseButton = document.querySelector("#pause-button");
+const pauseIndicator = document.querySelector("#pause-indicator");
+const fireButton = document.querySelector("#fire-button");
+const reelButton = document.querySelector("#reel-button");
+
+let started = false;
+let paused = false;
+
+function openHowToPlay() {
+  if (typeof modal.showModal === "function") {
+    modal.showModal();
+  } else {
+    modal.setAttribute("open", "");
+  }
+}
+
+function closeHowToPlay() {
+  if (typeof modal.close === "function") {
+    modal.close();
+  } else {
+    modal.removeAttribute("open");
+  }
+}
+
+function startGame() {
+  started = true;
+  paused = false;
+  titleOverlay.classList.add("is-hidden");
+  pauseIndicator.hidden = true;
+  canvas.focus();
+}
+
+function togglePause() {
+  if (!started) {
+    return;
+  }
+
+  paused = !paused;
+  pauseIndicator.hidden = !paused;
+  pauseButton.setAttribute("aria-pressed", String(paused));
+  pauseButton.querySelector("span:last-child").textContent = paused ? "Resume" : "Pause";
+}
+
+startButton.addEventListener("click", startGame);
+howToButton.addEventListener("click", openHowToPlay);
+closeModalButton.addEventListener("click", closeHowToPlay);
+modalPlayButton.addEventListener("click", () => {
+  closeHowToPlay();
+  startGame();
+});
+pauseButton.addEventListener("click", togglePause);
+fireButton.addEventListener("click", () => {
+  if (started && !paused) {
+    canvas.dispatchEvent(new CustomEvent("game:harpoon"));
+  }
+});
+reelButton.addEventListener("click", () => {
+  if (started && !paused) {
+    canvas.dispatchEvent(new CustomEvent("game:reel"));
+  }
+});
+
+modal.addEventListener("click", (event) => {
+  if (event.target === modal) {
+    closeHowToPlay();
+  }
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.code === "Escape" && modal.open) {
+    closeHowToPlay();
+  }
+
+  if (event.code === "Space" && started && !paused) {
+    event.preventDefault();
+    fireButton.click();
+  }
+
+  if (event.key.toLowerCase() === "p") {
+    togglePause();
+  }
+});
