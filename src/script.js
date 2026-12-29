@@ -61,6 +61,9 @@
         { id: 5, x: 940, y: 430 }
       ];
       this.harpoonAnimation = null;
+      this.gateOpening = false;
+      this.gateOpenAmount = 0;
+      this.gateParticles = [];
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(canvas);
@@ -144,6 +147,9 @@
       this.level = nextLevel;
       this.sequenceIndex = 0;
       this.correctBellIds = [];
+      this.gateOpening = false;
+      this.gateOpenAmount = 0;
+      this.gateParticles = [];
       this.wrongBellId = null;
       this.wrongBellPulse = 0;
       window.dispatchEvent(new CustomEvent("game:levelchange", {
@@ -211,6 +217,8 @@
           window.HarpoonCarillonAudio?.playVictoryChord();
           this.sequenceIndex = sequenceLength;
           this.correctBellIds = [...this.level.sequence];
+          this.gateOpening = true;
+          this.gateOpenAmount = 0;
 
           window.dispatchEvent(new CustomEvent("game:bellchange", {
             detail: {
@@ -225,6 +233,9 @@
             }
             this.sequenceIndex = 0;
             this.correctBellIds = [];
+            this.gateOpening = false;
+            this.gateOpenAmount = 0;
+            this.gateParticles = [];
             window.dispatchEvent(new CustomEvent("game:bellchange", {
               detail: {
                 bell: this.getActiveBell(),
@@ -278,6 +289,28 @@
 
     update(deltaTime) {
       this.visualTime += deltaTime;
+      if (this.gateOpening) {
+        this.gateOpenAmount = Math.min(1, this.gateOpenAmount + deltaTime * 0.72);
+        if (this.gateParticles.length < 36 && Math.random() < deltaTime * 24) {
+          this.gateParticles.push({
+            x: (Math.random() - 0.5) * 260,
+            y: 215 + Math.random() * 80,
+            vx: (Math.random() - 0.5) * 38,
+            vy: -24 - Math.random() * 48,
+            life: 1,
+            size: 3 + Math.random() * 5,
+            color: ["#fff8d8", "#ffd978", "#92d7c2", "#ff9e91"][Math.floor(Math.random() * 4)]
+          });
+        }
+      }
+
+      this.gateParticles.forEach((particle) => {
+        particle.x += particle.vx * deltaTime;
+        particle.y += particle.vy * deltaTime;
+        particle.vy -= 10 * deltaTime;
+        particle.life -= deltaTime * 0.38;
+      });
+      this.gateParticles = this.gateParticles.filter((particle) => particle.life > 0);
       if (this.harpoonAnimation) {
         this.harpoonAnimation.elapsed += deltaTime;
         if (this.harpoonAnimation.elapsed >= this.harpoonAnimation.duration) {
@@ -614,6 +647,7 @@
       const topY = 245 + bob;
       const glow = 0.55 + Math.sin(this.visualTime * 2.1) * 0.22;
       const runeColors = ["#ff9e91", "#a9d8ef", "#ffd978"];
+      const openEase = 1 - Math.pow(1 - this.gateOpenAmount, 3);
 
       context.save();
       context.translate(centerX, topY);
@@ -640,15 +674,31 @@
       context.stroke();
 
       context.fillStyle = "#d7e8ed";
+      context.save();
+      context.translate(-58 - openEase * 68, 0);
       context.beginPath();
-      context.moveTo(-116, 270);
-      context.lineTo(-116, 82);
-      context.quadraticCurveTo(-116, 8, 0, -4);
-      context.quadraticCurveTo(116, 8, 116, 82);
-      context.lineTo(116, 270);
+      context.moveTo(-58, 270);
+      context.lineTo(-58, 82);
+      context.quadraticCurveTo(-58, 8, 58, -4);
+      context.quadraticCurveTo(58, 8, 58, 82);
+      context.lineTo(58, 270);
       context.closePath();
       context.fill();
       context.stroke();
+      context.restore();
+
+      context.save();
+      context.translate(58 + openEase * 68, 0);
+      context.beginPath();
+      context.moveTo(-58, 270);
+      context.lineTo(-58, 82);
+      context.quadraticCurveTo(-58, 8, 58, -4);
+      context.quadraticCurveTo(58, 8, 58, 82);
+      context.lineTo(58, 270);
+      context.closePath();
+      context.fill();
+      context.stroke();
+      context.restore();
 
       context.save();
       context.beginPath();
@@ -741,6 +791,23 @@
       context.quadraticCurveTo(-20, -12, -10, -32);
       context.closePath();
       context.fill();
+
+      if (this.gateOpening) {
+        context.save();
+        context.globalCompositeOperation = "screen";
+        this.gateParticles.forEach((particle) => {
+          context.globalAlpha = Math.max(0, particle.life);
+          context.fillStyle = particle.color;
+          context.beginPath();
+          context.moveTo(particle.x, particle.y - particle.size);
+          context.lineTo(particle.x + particle.size * 0.38, particle.y);
+          context.lineTo(particle.x, particle.y + particle.size);
+          context.lineTo(particle.x - particle.size * 0.38, particle.y);
+          context.closePath();
+          context.fill();
+        });
+        context.restore();
+      }
 
       context.restore();
     }
