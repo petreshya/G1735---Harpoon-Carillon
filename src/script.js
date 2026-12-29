@@ -57,6 +57,7 @@
         { id: 3, x: 640, y: 390 },
         { id: 5, x: 940, y: 430 }
       ];
+      this.harpoonAnimation = null;
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(canvas);
@@ -177,6 +178,17 @@
 
       this.selectedBellId = bellId;
       this.bellPulse = 1;
+      const target = this.bellPositions.find((position) => position.id === bellId);
+      if (target) {
+        this.harpoonAnimation = {
+          elapsed: 0,
+          duration: 1.55,
+          targetX: target.x,
+          targetY: target.y - 16
+        };
+        this.harpoonPulse = 1;
+        this.reelPulse = 0;
+      }
       window.HarpoonCarillonAudio?.playBell(bell.frequency);
 
       const activeBell = this.getActiveBell();
@@ -228,6 +240,13 @@
 
     update(deltaTime) {
       this.visualTime += deltaTime;
+      if (this.harpoonAnimation) {
+        this.harpoonAnimation.elapsed += deltaTime;
+        if (this.harpoonAnimation.elapsed >= this.harpoonAnimation.duration) {
+          this.harpoonAnimation = null;
+          this.reelPulse = 0;
+        }
+      }
 
       if (!this.states.is("playing")) {
         return;
@@ -736,10 +755,35 @@
       const dockBob = Math.sin(this.visualTime * 0.72 + 3.6) * 6;
       const originX = 645;
       const originY = 514 + dockBob;
-      const barrelAngle = -0.12 + Math.sin(this.elapsed * 1.2) * 0.035;
-      const tetherLength = 210 + this.harpoonPulse * 170;
-      const endX = originX + Math.cos(barrelAngle) * tetherLength;
-      const endY = originY + Math.sin(barrelAngle) * tetherLength + 52;
+      let barrelAngle = -0.12 + Math.sin(this.elapsed * 1.2) * 0.035;
+      let endX = originX;
+      let endY = originY - 210;
+
+      if (this.harpoonAnimation) {
+        const animation = this.harpoonAnimation;
+        const progress = Math.min(animation.elapsed / animation.duration, 1);
+        const launchEnd = 0.48;
+        const strikeEnd = 0.62;
+        const launchProgress = Math.min(progress / launchEnd, 1);
+        const easeLaunch = 1 - Math.pow(1 - launchProgress, 3);
+
+        if (progress <= launchEnd) {
+          endX = originX + (animation.targetX - originX) * easeLaunch;
+          endY = originY + (animation.targetY - originY) * easeLaunch;
+        } else if (progress <= strikeEnd) {
+          endX = animation.targetX;
+          endY = animation.targetY;
+          this.reelPulse = 0;
+        } else {
+          const retractProgress = (progress - strikeEnd) / (1 - strikeEnd);
+          const easeRetract = retractProgress * retractProgress * (3 - 2 * retractProgress);
+          endX = animation.targetX + (originX - animation.targetX) * easeRetract;
+          endY = animation.targetY + (originY - animation.targetY) * easeRetract;
+          this.reelPulse = 1;
+        }
+
+        barrelAngle = Math.atan2(endY - (originY - 56), endX - originX);
+      }
 
       context.save();
       context.translate(originX, originY);
