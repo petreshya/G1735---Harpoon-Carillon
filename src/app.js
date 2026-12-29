@@ -9,6 +9,7 @@ const pauseButton = document.querySelector("#pause-button");
 const pauseIndicator = document.querySelector("#pause-indicator");
 const fireButton = document.querySelector("#fire-button");
 const reelButton = document.querySelector("#reel-button");
+const restartButton = document.querySelector("#restart-button");
 const soundButton = document.querySelector("#sound-button");
 const soundLabel = document.querySelector("#sound-label");
 const soundIcon = document.querySelector("#sound-icon");
@@ -172,6 +173,30 @@ function advanceToNextLevel() {
   canvas.focus();
 }
 
+function resetCurrentLevel() {
+  levelCompleteVisible = false;
+  if (levelCompleteOverlay) {
+    levelCompleteOverlay.hidden = true;
+  }
+  if (retryMessage) {
+    retryMessage.hidden = true;
+  }
+
+  const game = window.HarpoonCarillon;
+  if (game?.resetLevel) {
+    game.resetLevel();
+  } else {
+    const currentLevel = game?.level?.id ?? 1;
+    game?.setLevel(currentLevel);
+  }
+
+  paused = false;
+  game?.setState("playing");
+  syncProgressHud(0);
+  syncTutorial(0);
+  canvas.focus();
+}
+
 function togglePause() {
   if (!started) {
     return;
@@ -201,6 +226,7 @@ modalPlayButton.addEventListener("click", () => {
   startGame();
 });
 nextLevelButton?.addEventListener("click", advanceToNextLevel);
+restartButton?.addEventListener("click", resetCurrentLevel);
 pauseButton.addEventListener("click", togglePause);
 fireButton.addEventListener("click", () => {
   if (started && !paused) {
@@ -290,7 +316,7 @@ window.addEventListener("keydown", (event) => {
 
   if (event.key.toLowerCase() === "r" && started && !paused) {
     event.preventDefault();
-    reelButton.click();
+    resetCurrentLevel();
   }
 
   if (event.code === "Space" && started && !paused) {

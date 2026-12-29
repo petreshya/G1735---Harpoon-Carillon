@@ -65,6 +65,7 @@
       this.gateOpenAmount = 0;
       this.gateParticles = [];
       this.tutorialActive = this.level?.id === 1;
+      this.victoryResetTimer = null;
 
       this.resizeObserver = new ResizeObserver(() => this.resize());
       this.resizeObserver.observe(canvas);
@@ -137,6 +138,36 @@
 
     setState(state) {
       this.states.setState(state);
+    }
+
+    resetLevel() {
+      if (this.victoryResetTimer) {
+        window.clearTimeout(this.victoryResetTimer);
+        this.victoryResetTimer = null;
+      }
+
+      this.sequenceIndex = 0;
+      this.correctBellIds = [];
+      this.wrongBellId = null;
+      this.wrongBellPulse = 0;
+      this.selectedBellId = null;
+      this.hoveredBellId = null;
+      this.bellPulse = 0;
+      this.harpoonPulse = 0;
+      this.reelPulse = 0;
+      this.harpoonAnimation = null;
+      this.gateOpening = false;
+      this.gateOpenAmount = 0;
+      this.gateParticles = [];
+      this.elapsed = 0;
+      this.lastTimestamp = 0;
+
+      window.dispatchEvent(new CustomEvent("game:bellchange", {
+        detail: {
+          bell: this.getActiveBell(),
+          sequenceIndex: 0
+        }
+      }));
     }
 
     setLevel(levelId) {
@@ -229,7 +260,7 @@
             }
           }));
 
-          window.setTimeout(() => {
+          this.victoryResetTimer = window.setTimeout(() => {
             if (!this.level || this.sequenceIndex !== sequenceLength) {
               return;
             }
