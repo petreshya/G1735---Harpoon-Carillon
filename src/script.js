@@ -213,6 +213,7 @@
       this.drawSkyWhale(context, 260, 260, 0.78, 22, 1);
       this.drawSkyWhale(context, 760, 390, 1.05, 14, 2);
       this.drawSkyWhale(context, 1125, 260, 0.58, 31, 3);
+      this.drawAcousticGate(context);
       this.drawDockPlatforms(context);
       this.drawMusicalBells(context);
 
@@ -482,6 +483,143 @@
       context.beginPath();
       context.ellipse(-22, -20, 42, 10, -0.12, 0, Math.PI * 2);
       context.fill();
+      context.restore();
+    }
+
+    drawAcousticGate(context) {
+      const bob = Math.sin(this.visualTime * 0.48) * 5;
+      const centerX = 640;
+      const topY = 245 + bob;
+      const glow = 0.55 + Math.sin(this.visualTime * 2.1) * 0.22;
+      const runeColors = ["#ff9e91", "#a9d8ef", "#ffd978"];
+
+      context.save();
+      context.translate(centerX, topY);
+
+      context.save();
+      context.globalAlpha = 0.16 + glow * 0.12;
+      context.fillStyle = "#fff8d8";
+      context.beginPath();
+      context.ellipse(0, 145, 210, 190, 0, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+
+      context.fillStyle = "#8fa9b3";
+      context.strokeStyle = "#38586f";
+      context.lineWidth = 7;
+      context.beginPath();
+      context.moveTo(-145, 285);
+      context.lineTo(-145, 70);
+      context.quadraticCurveTo(-145, -25, 0, -38);
+      context.quadraticCurveTo(145, -25, 145, 70);
+      context.lineTo(145, 285);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.fillStyle = "#d7e8ed";
+      context.beginPath();
+      context.moveTo(-116, 270);
+      context.lineTo(-116, 82);
+      context.quadraticCurveTo(-116, 8, 0, -4);
+      context.quadraticCurveTo(116, 8, 116, 82);
+      context.lineTo(116, 270);
+      context.closePath();
+      context.fill();
+      context.stroke();
+
+      context.save();
+      context.beginPath();
+      context.arc(0, 104, 78, 0, Math.PI * 2);
+      context.clip();
+      const opening = context.createLinearGradient(0, 30, 0, 180);
+      opening.addColorStop(0, "rgba(223, 243, 255, 0.95)");
+      opening.addColorStop(0.65, "rgba(169, 216, 239, 0.82)");
+      opening.addColorStop(1, "rgba(120, 185, 216, 0.95)");
+      context.fillStyle = opening;
+      context.fillRect(-78, 26, 156, 156);
+      context.restore();
+
+      context.strokeStyle = "#38586f";
+      context.lineWidth = 8;
+      context.beginPath();
+      context.arc(0, 104, 78, Math.PI, Math.PI * 2);
+      context.stroke();
+
+      context.lineWidth = 4;
+      context.strokeStyle = "#fffaf0";
+      for (let index = 0; index < 3; index += 1) {
+        context.beginPath();
+        context.arc(0, 104, 46 + index * 22, Math.PI * 0.12, Math.PI * 0.88);
+        context.stroke();
+      }
+
+      const runePositions = [
+        { x: -76, y: 172, symbol: "◯", phase: 0 },
+        { x: 0, y: 196, symbol: "◇", phase: 1.8 },
+        { x: 76, y: 172, symbol: "◬", phase: 3.6 }
+      ];
+
+      runePositions.forEach((rune, index) => {
+        const pulse = 0.72 + Math.sin(this.visualTime * 2.4 + rune.phase) * 0.28;
+        context.save();
+        context.translate(rune.x, rune.y);
+        context.globalAlpha = pulse;
+        context.fillStyle = runeColors[index];
+        context.strokeStyle = "#38586f";
+        context.lineWidth = 4;
+        context.beginPath();
+        context.arc(0, 0, 24, 0, Math.PI * 2);
+        context.fill();
+        context.stroke();
+        context.fillStyle = "#38586f";
+        context.font = "900 22px 'Trebuchet MS', sans-serif";
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillText(rune.symbol, 0, 0);
+        context.restore();
+      });
+
+      const activeSequence = this.level?.sequence ?? [1, 3, 5];
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = "900 15px 'Trebuchet MS', sans-serif";
+
+      activeSequence.forEach((bellId, index) => {
+        const bell = window.HarpoonCarillonLevels?.getBell(bellId);
+        if (!bell) {
+          return;
+        }
+
+        const sealX = -70 + index * 70;
+        const sealY = -18;
+        const completed = index < this.sequenceIndex;
+        const active = index === this.sequenceIndex;
+        context.save();
+        context.translate(sealX, sealY);
+        context.fillStyle = completed ? "#92d7c2" : active ? "#ffd978" : "#fffaf0";
+        context.strokeStyle = "#38586f";
+        context.lineWidth = 5;
+        context.beginPath();
+        context.roundRect(-30, -22, 60, 44, 14);
+        context.fill();
+        context.stroke();
+
+        context.fillStyle = completed || active ? "#38586f" : "#839aa5";
+        context.font = "900 20px 'Trebuchet MS', sans-serif";
+        context.fillText(completed ? "◆" : String(bellId), 0, 1);
+        context.restore();
+      });
+
+      context.fillStyle = "#38586f";
+      context.beginPath();
+      context.moveTo(-10, -32);
+      context.quadraticCurveTo(0, -52, 10, -32);
+      context.quadraticCurveTo(20, -12, 0, -4);
+      context.quadraticCurveTo(-20, -12, -10, -32);
+      context.closePath();
+      context.fill();
+
       context.restore();
     }
 
