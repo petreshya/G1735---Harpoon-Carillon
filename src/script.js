@@ -45,6 +45,8 @@
       this.depth = 0;
       this.energy = 100;
       this.visualTime = 0;
+      this.level = window.HarpoonCarillonLevels?.getLevel(1) ?? null;
+      this.sequenceIndex = 0;
       this.harpoonPulse = 0;
       this.reelPulse = 0;
 
@@ -55,6 +57,7 @@
         if (this.states.is("playing")) {
           this.harpoonPulse = 1;
           this.energy = Math.max(0, this.energy - 4);
+          this.advanceSequence();
         }
       });
 
@@ -86,6 +89,44 @@
 
     setState(state) {
       this.states.setState(state);
+    }
+
+    setLevel(levelId) {
+      const nextLevel = window.HarpoonCarillonLevels?.getLevel(levelId);
+      if (!nextLevel) {
+        return false;
+      }
+
+      this.level = nextLevel;
+      this.sequenceIndex = 0;
+      window.dispatchEvent(new CustomEvent("game:levelchange", {
+        detail: {
+          level: nextLevel,
+          activeBell: this.getActiveBell()
+        }
+      }));
+      return true;
+    }
+
+    getActiveBell() {
+      if (!this.level) {
+        return null;
+      }
+      const bellId = this.level.sequence[this.sequenceIndex] ?? null;
+      return window.HarpoonCarillonLevels?.getBell(bellId) ?? null;
+    }
+
+    advanceSequence() {
+      if (!this.level) {
+        return null;
+      }
+
+      this.sequenceIndex = (this.sequenceIndex + 1) % this.level.sequence.length;
+      const activeBell = this.getActiveBell();
+      window.dispatchEvent(new CustomEvent("game:bellchange", {
+        detail: { bell: activeBell, sequenceIndex: this.sequenceIndex }
+      }));
+      return activeBell;
     }
 
     getState() {
@@ -183,11 +224,12 @@
     }
 
     drawSky(context) {
+      const background = this.level?.background;
       const sky = context.createLinearGradient(0, 0, 0, VIEW_HEIGHT);
-      sky.addColorStop(0, "#dff3ff");
-      sky.addColorStop(0.28, "#b7def1");
-      sky.addColorStop(0.64, "#91c9df");
-      sky.addColorStop(1, "#74aec4");
+      sky.addColorStop(0, background?.top ?? "#dff3ff");
+      sky.addColorStop(0.28, background?.middle ?? "#b7def1");
+      sky.addColorStop(0.64, background?.lower ?? "#91c9df");
+      sky.addColorStop(1, background?.horizon ?? "#74aec4");
       context.fillStyle = sky;
       context.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
@@ -213,7 +255,7 @@
       context.save();
       context.translate(x, y);
       context.scale(scale, scale);
-      context.fillStyle = "#fdfefe";
+      context.fillStyle = this.level?.background?.cloud ?? "#fdfefe";
       context.strokeStyle = "rgba(92, 145, 171, 0.12)";
       context.lineWidth = 4;
 
@@ -333,7 +375,7 @@
         context.ellipse(platform.width * 0.5, 58, platform.width * 0.46, 14, 0, 0, Math.PI * 2);
         context.fill();
 
-        context.fillStyle = "#f4cf96";
+        context.fillStyle = this.level?.background?.platform ?? "#f4cf96";
         context.strokeStyle = "#38586f";
         context.lineWidth = 5;
         context.beginPath();

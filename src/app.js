@@ -13,6 +13,11 @@ const reelButton = document.querySelector("#reel-button");
 let started = false;
 let paused = false;
 
+const requestedLevel = Number(new URLSearchParams(window.location.search).get("level"));
+if (requestedLevel === 2) {
+  window.HarpoonCarillon?.setLevel(2);
+}
+
 function openHowToPlay() {
   if (typeof modal.showModal === "function") {
     modal.showModal();
