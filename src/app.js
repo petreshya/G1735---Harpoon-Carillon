@@ -27,6 +27,7 @@ let retryTimer = null;
 
 let started = false;
 let paused = false;
+let modalWasPlaying = false;
 
 function syncSoundButton() {
   if (!soundButton || !soundLabel || !soundIcon) {
@@ -59,6 +60,11 @@ function syncProgressHud(progress) {
 
 function syncTutorial(progress) {
   if (!tutorialCard || !tutorialStep || !tutorialPrompt) {
+    return;
+  }
+
+  if (!started) {
+    tutorialCard.hidden = true;
     return;
   }
 
@@ -105,6 +111,11 @@ if (requestedLevel === 2) {
 }
 
 function openHowToPlay() {
+  modalWasPlaying = started && !paused;
+  if (modalWasPlaying) {
+    paused = true;
+    window.HarpoonCarillon?.setState("paused");
+  }
   if (typeof modal.showModal === "function") {
     modal.showModal();
   } else {
@@ -118,6 +129,11 @@ function closeHowToPlay() {
   } else {
     modal.removeAttribute("open");
   }
+  if (modalWasPlaying) {
+    paused = false;
+    window.HarpoonCarillon?.setState("playing");
+  }
+  modalWasPlaying = false;
 }
 
 function startGame() {
@@ -126,6 +142,8 @@ function startGame() {
   titleOverlay.classList.add("is-hidden");
   pauseIndicator.hidden = true;
   window.HarpoonCarillon?.setState("playing");
+  syncProgressHud();
+  syncTutorial();
   canvas.focus();
 }
 
@@ -184,6 +202,7 @@ soundButton?.addEventListener("click", () => {
     syncTutorial(0);
   });
   syncProgressHud();
+  syncTutorial();
 });
 
 window.addEventListener("game:bellselected", (event) => {
