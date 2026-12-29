@@ -308,7 +308,7 @@ dialog {
 .action-bar {
   min-height: 104px;
   display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   align-items: stretch;
   border-top: 4px solid rgba(56, 88, 111, 0.10);

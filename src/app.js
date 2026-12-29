@@ -9,9 +9,24 @@ const pauseButton = document.querySelector("#pause-button");
 const pauseIndicator = document.querySelector("#pause-indicator");
 const fireButton = document.querySelector("#fire-button");
 const reelButton = document.querySelector("#reel-button");
+const soundButton = document.querySelector("#sound-button");
+const soundLabel = document.querySelector("#sound-label");
+const soundIcon = document.querySelector("#sound-icon");
 
 let started = false;
 let paused = false;
+
+function syncSoundButton() {
+  if (!soundButton || !soundLabel || !soundIcon) {
+    return;
+  }
+
+  const muted = window.HarpoonCarillonAudio?.isMuted() ?? false;
+  soundButton.setAttribute("aria-pressed", String(muted));
+  soundButton.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
+  soundLabel.textContent = muted ? "Sound off" : "Sound on";
+  soundIcon.textContent = muted ? "\u00D7" : "\u266A";
+}
 
 const requestedLevel = Number(new URLSearchParams(window.location.search).get("level"));
 if (requestedLevel === 2) {
@@ -82,6 +97,10 @@ reelButton.addEventListener("click", () => {
     canvas.dispatchEvent(new CustomEvent("game:reel"));
   }
 });
+soundButton?.addEventListener("click", () => {
+  window.HarpoonCarillonAudio?.toggleMuted();
+  syncSoundButton();
+});
 
 modal.addEventListener("click", (event) => {
   if (event.target === modal) {
@@ -114,4 +133,11 @@ window.addEventListener("keydown", (event) => {
   if (event.key.toLowerCase() === "p") {
     togglePause();
   }
+
+  if (event.key.toLowerCase() === "m") {
+    window.HarpoonCarillonAudio?.toggleMuted();
+    syncSoundButton();
+  }
 });
+
+syncSoundButton();

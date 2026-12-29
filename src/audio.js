@@ -5,6 +5,23 @@
     constructor() {
       this.context = null;
       this.master = null;
+      this.muted = this.loadMutedPreference();
+    }
+
+    loadMutedPreference() {
+      try {
+        return window.localStorage.getItem("harpoon-carillon-muted") === "true";
+      } catch (_error) {
+        return false;
+      }
+    }
+
+    saveMutedPreference() {
+      try {
+        window.localStorage.setItem("harpoon-carillon-muted", String(this.muted));
+      } catch (_error) {
+        // Audio remains functional when storage is unavailable.
+      }
     }
 
     ensureContext() {
@@ -16,7 +33,7 @@
 
         this.context = new AudioContext();
         this.master = this.context.createGain();
-        this.master.gain.value = 0.42;
+        this.master.gain.value = this.muted ? 0 : 0.42;
         this.master.connect(this.context.destination);
       }
 
@@ -24,6 +41,30 @@
         this.context.resume();
       }
       return this.context;
+    }
+
+    setMuted(muted) {
+      this.muted = Boolean(muted);
+      this.saveMutedPreference();
+
+      if (this.context && this.master) {
+        const now = this.context.currentTime;
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setValueAtTime(this.master.gain.value, now);
+        this.master.gain.linearRampToValueAtTime(this.muted ? 0 : 0.42, now + 0.08);
+        if (!this.muted && this.context.state === "suspended") {
+          this.context.resume();
+        }
+      }
+    }
+
+    toggleMuted() {
+      this.setMuted(!this.muted);
+      return this.muted;
+    }
+
+    isMuted() {
+      return this.muted;
     }
 
     playBell(frequency, duration = 1.8) {
