@@ -51,6 +51,9 @@
       this.reelPulse = 0;
       this.hoveredBellId = null;
       this.selectedBellId = null;
+      this.correctBellIds = [];
+      this.wrongBellId = null;
+      this.wrongBellPulse = 0;
       this.bellPulse = 0;
       this.bellPositions = [
         { id: 1, x: 340, y: 430 },
@@ -140,6 +143,9 @@
 
       this.level = nextLevel;
       this.sequenceIndex = 0;
+      this.correctBellIds = [];
+      this.wrongBellId = null;
+      this.wrongBellPulse = 0;
       window.dispatchEvent(new CustomEvent("game:levelchange", {
         detail: {
           level: nextLevel,
@@ -178,6 +184,8 @@
 
       this.selectedBellId = bellId;
       this.bellPulse = 1;
+      this.wrongBellId = null;
+      this.wrongBellPulse = 0;
       const target = this.bellPositions.find((position) => position.id === bellId);
       if (target) {
         this.harpoonAnimation = {
@@ -195,11 +203,14 @@
       if (activeBell?.id === bellId) {
         const completedIndex = this.sequenceIndex;
         const sequenceLength = this.level.sequence.length;
+        this.correctBellIds.push(bellId);
+        this.correctBellIds = this.correctBellIds.slice(-sequenceLength);
         this.sequenceIndex = (completedIndex + 1) % sequenceLength;
 
         if (completedIndex === sequenceLength - 1) {
           window.HarpoonCarillonAudio?.playVictoryChord();
           this.sequenceIndex = 0;
+          this.correctBellIds = [...this.level.sequence];
         }
 
         window.dispatchEvent(new CustomEvent("game:bellchange", {
@@ -209,6 +220,8 @@
           }
         }));
       } else {
+        this.wrongBellId = bellId;
+        this.wrongBellPulse = 1;
         window.HarpoonCarillonAudio?.playWrongNote();
       }
 
@@ -258,6 +271,7 @@
       this.harpoonPulse = Math.max(0, this.harpoonPulse - deltaTime * 2.4);
       this.reelPulse = Math.max(0, this.reelPulse - deltaTime * 2.4);
       this.bellPulse = Math.max(0, this.bellPulse - deltaTime * 2.8);
+      this.wrongBellPulse = Math.max(0, this.wrongBellPulse - deltaTime * 2.2);
 
       const depthElement = document.querySelector("#depth-value");
       const scoreElement = document.querySelector("#score-value");
@@ -400,7 +414,9 @@
 
         const hovered = this.hoveredBellId === bell.id;
         const selected = this.selectedBellId === bell.id;
-        const ringScale = selected ? 1 + this.bellPulse * 0.08 : 1;
+        const correctlyStruck = this.correctBellIds.includes(bell.id);
+        const wrong = this.wrongBellId === bell.id;
+        const ringScale = selected ? 1 + this.bellPulse * 0.08 : wrong ? 1 - this.wrongBellPulse * 0.04 : 1;
         const sway = Math.sin(this.visualTime * 0.9 + index * 1.25) * (hovered ? 8 : 4);
         const y = position.y + Math.sin(this.visualTime * 0.55 + index) * 3;
 
@@ -408,10 +424,10 @@
         context.translate(position.x + sway, y);
         context.scale(ringScale, ringScale);
 
-        if (hovered) {
+        if (hovered || correctlyStruck || wrong) {
           context.save();
-          context.globalAlpha = 0.38;
-          context.fillStyle = bell.color;
+          context.globalAlpha = wrong ? 0.46 : correctlyStruck ? 0.42 : 0.38;
+          context.fillStyle = wrong ? "#ef8d78" : correctlyStruck ? "#92d7c2" : bell.color;
           context.beginPath();
           context.arc(0, -5, 92, 0, Math.PI * 2);
           context.fill();
