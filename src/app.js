@@ -34,6 +34,7 @@ function startGame() {
   paused = false;
   titleOverlay.classList.add("is-hidden");
   pauseIndicator.hidden = true;
+  window.HarpoonCarillon?.setState("playing");
   canvas.focus();
 }
 
@@ -46,7 +47,17 @@ function togglePause() {
   pauseIndicator.hidden = !paused;
   pauseButton.setAttribute("aria-pressed", String(paused));
   pauseButton.querySelector("span:last-child").textContent = paused ? "Resume" : "Pause";
+  window.HarpoonCarillon?.setState(paused ? "paused" : "playing");
 }
+
+window.addEventListener("game:statechange", (event) => {
+  paused = event.detail.state === "paused";
+  if (started) {
+    pauseIndicator.hidden = !paused;
+    pauseButton.setAttribute("aria-pressed", String(paused));
+    pauseButton.querySelector("span:last-child").textContent = paused ? "Resume" : "Pause";
+  }
+});
 
 startButton.addEventListener("click", startGame);
 howToButton.addEventListener("click", openHowToPlay);
